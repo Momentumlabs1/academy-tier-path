@@ -35,7 +35,7 @@
  * Signals-Kanal wird nicht als „free“ beworben (er kommt nach der Einzahlung beim Broker).
  */
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { openTelegramApp } from "@/components/academy/signals/telegram-handoff";
 
 const EARTH_SCAN = "https://t.me/+TQaO3Y-pTpVhYTU0";
@@ -96,8 +96,6 @@ function zaehlen(inhalt: string) {
   }
 }
 
-const PIXEL = { shapeRendering: "crispEdges" as const };
-
 /** Tipp zählen; Telegram-Ziele direkt in der App öffnen (tg://), ohne App weiter auf t.me. */
 function tippen(e: React.MouseEvent, id: string, href: string) {
   zaehlen(id);
@@ -109,39 +107,15 @@ function tippen(e: React.MouseEvent, id: string, href: string) {
 }
 
 function CosmoLinks() {
-  const [geteilt, setGeteilt] = useState(false);
-
   useEffect(() => {
     zaehlen("view");
   }, []);
-
-  async function teilen() {
-    const url = "https://cosmos-candles.com/cosmo";
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: "Cosmo, the alien who scans your planet", url });
-        return;
-      }
-      await navigator.clipboard.writeText(url);
-      setGeteilt(true);
-      setTimeout(() => setGeteilt(false), 1800);
-    } catch {
-      /* Teilen abgebrochen */
-    }
-  }
 
   return (
     <div className="lt">
       <style>{CSS}</style>
       <div className="lt-scan" aria-hidden="true" />
       <main className="lt-spalte">
-        <button type="button" className="lt-teilen" onClick={teilen} aria-label="Share this page">
-          <svg viewBox="0 0 12 12" width="18" height="18" aria-hidden="true" style={PIXEL}>
-            <path fill="currentColor" d="M8 1h3v3H8zM1 5h3v3H1zM8 8h3v3H8zM4 5h1V4h1V3h2v1H7v1H6v1H5v1H4zM4 7h1v1h1v1h1v1h1v1H6V9H5V8H4z" />
-          </svg>
-          {geteilt ? "Copied" : "Share"}
-        </button>
-
         <header className="lt-kopf">
           <img
             className="lt-band"
@@ -155,18 +129,14 @@ function CosmoLinks() {
         </header>
 
         <a className="lt-haupt" href={EARTH_SCAN} onClick={(e) => tippen(e, "earth-scan", EARTH_SCAN)}>
-          <span className="lt-bild">
-            <img src="/cosmo/kanal-news-mini.png" alt="" width={52} height={52} />
-          </span>
           <span className="lt-text">
             <span className="lt-titel">Hear the other 3 hours</span>
             <span className="lt-zeile">The full tape is in Cosmo Earth Scan, my free Telegram channel.</span>
-            <span className="lt-marke frei">No sign-up</span>
           </span>
         </a>
 
         <footer className="lt-fuss">
-          <p>Cosmo is an AI character. Trading carries risk of loss, and nothing here is financial advice.</p>
+          <p>Cosmo is an AI character.</p>
           <p>
             <a href={FRAGEN}>Contact</a>
             <a href="/impressum">Impressum</a>
@@ -199,27 +169,17 @@ const CSS = `
 .lt::after{content:"";position:fixed;inset:0;pointer-events:none;
   background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
 .lt-spalte{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:20px 16px 40px}
-.lt-teilen{position:absolute;top:16px;right:16px;display:inline-flex;align-items:center;gap:6px;
-  font:500 13px/1 Silkscreen,system-ui,sans-serif;color:var(--weiss);background:var(--tafel);
-  border:2px solid var(--kante);padding:8px 10px;cursor:pointer;clip-path:${STUFEN}}
-.lt-teilen:hover{background:var(--tafel2)}
-.lt-kopf{text-align:center;padding-top:28px}
+.lt-kopf{text-align:center}
 .lt-band{display:block;margin:0 auto;height:clamp(200px,42svh,408px);width:auto;max-width:100%;object-fit:cover;clip-path:${STUFEN}}
 .lt-kopf h1{font:700 32px/1.05 Silkscreen,system-ui,sans-serif;margin:16px 0 2px;letter-spacing:.02em}
 .lt-bio{margin:10px auto 20px;max-width:30ch;font-size:16px;line-height:1.45;color:#D6DBEA}
 .lt-haupt{position:relative;display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--weiss);
   clip-path:${STUFEN};transition:transform .12s steps(2);isolation:isolate}
-.lt-haupt::before::before{content:"";position:absolute;z-index:-1;inset:var(--rand);clip-path:${STUFEN};background:var(--innen)}
-.lt-haupt{--rand:3px;--innen:linear-gradient(#2A0E16,#1A0A12);padding:14px 14px;min-height:84px;background:var(--rot)}
-.lt-haupt .lt-titel{font-size:17px}
-.lt-haupt .lt-zeile{color:#F7C3CA}
-.lt-haupt .lt-bild img{width:52px;height:52px}
+.lt-haupt{justify-content:center;text-align:center;padding:18px 16px;min-height:84px;background:#DD2338}
+.lt-haupt .lt-titel{font-size:18px}
+.lt-haupt .lt-zeile{color:#fff;font-size:15px}
 .lt-haupt:hover{transform:translateY(-2px)}
 .lt-haupt:active{transform:translateY(1px)}
-.lt-marke{align-self:flex-start;margin-top:5px;font:400 10.5px/1 Silkscreen,system-ui,sans-serif;letter-spacing:.05em;padding:4px 6px 3px}
-.lt-marke.frei{color:#0A1A0C;background:#64FA64}
-.lt-bild{flex:none;display:grid;place-items:center;width:52px;height:52px}
-.lt-bild img{display:block;width:44px;height:44px;border-radius:50%}
 .lt-text{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
 .lt-titel{font:400 16px/1.2 Silkscreen,system-ui,sans-serif;letter-spacing:.01em}
 .lt-zeile{font-size:13.5px;line-height:1.35;color:var(--grau)}
