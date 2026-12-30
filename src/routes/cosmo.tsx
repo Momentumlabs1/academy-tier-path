@@ -27,21 +27,19 @@
  * Gezählt wird über
  * record_affiliate_click (Haus cosmos-candles): ein Aufruf beim Öffnen (utm_content=view) und einer je Knopf.
  *
+ * STAND 30.12.2026 (Abend von THE TAPE): Nur ein Bild und ein Knopf zu Earth Scan. Neuester Scan, Website-Archiv, Signals,
+ * Academy und Partner sind raus, weil ihr Unterbau (Supabase) steht und dort niemand weiterkommt. Info-Kanal und die
+ * übrigen Stationen kommen mit dem neuen Funnel (~/cosmo-web) zurück. Die alte Fassung steht in c490ec8.
+ *
  * Grenzen (Cosmo-Kern): Cosmo ist eine KI-Figur und steht so im Fuß, Trading-Risiko steht dabei, der
  * Signals-Kanal wird nicht als „free“ beworben (er kommt nach der Einzahlung beim Broker).
  */
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
-import { TELEGRAM_ENTRY } from "@/lib/broker";
+import { useEffect, useState } from "react";
 import { openTelegramApp } from "@/components/academy/signals/telegram-handoff";
 
-const INFO = TELEGRAM_ENTRY.url; // Cosmos-Candles-Info (öffentlich, @cosmoscandles), der Trading-Kanal
 const EARTH_SCAN = "https://t.me/+TQaO3Y-pTpVhYTU0";
-const SIGNALS_BOT = "https://t.me/cosmoscandlesbot?start=linkpage"; // bis Diegos eigenes Konto steht (C136)
-const YOUTUBE = ""; // Cosmos Kanal, sobald die Adresse feststeht; leer = Knopf ausgeblendet
-const TIKTOK = "";
 const FRAGEN = "mailto:kontakt@momentumlabs.at?subject=Question%20for%20Cosmo"; // bis Diegos Telegram-Konto steht
-const INDEX = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/earth-scan/index.json`;
 const RPC = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/rpc/record_affiliate_click`;
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
 
@@ -98,114 +96,7 @@ function zaehlen(inhalt: string) {
   }
 }
 
-type Knopf = {
-  id: string;
-  href: string;
-  titel: string;
-  zeile: string;
-  bild?: string;
-  icon?: ReactNode;
-  extern?: boolean;
-  marke?: { text: string; art: "frei" | "konto" };
-};
-
-type Scan = { id: string; titel?: string; poster?: string; datum?: string };
-
 const PIXEL = { shapeRendering: "crispEdges" as const };
-
-/** 12×12-Pixel-Symbole, gezeichnet wie Cosmos Kunstpixel. */
-const SymbolArchiv = (
-  <svg viewBox="0 0 12 12" width="30" height="30" aria-hidden="true" style={PIXEL}>
-    <path fill="#4C8DFF" d="M4 1h4v1h2v2h1v4h-1v2H8v1H4v-1H2V8H1V4h1V2h2z" />
-    <path fill="#64FA64" d="M4 3h2v1h1v2H5V5H3V4h1zM7 7h2v1H8v1H6V8h1z" />
-    <path fill="#FF3B4E" d="M0 6h12v1H0z" />
-  </svg>
-);
-const SymbolYoutube = (
-  <svg viewBox="0 0 12 12" width="30" height="30" aria-hidden="true" style={PIXEL}>
-    <path fill="#FF3B4E" d="M2 2h8v1h1v6h-1v1H2V9H1V3h1z" />
-    <path fill="#fff" d="M5 3h1v6H5zM6 4h1v4H6zM7 5h1v2H7z" />
-  </svg>
-);
-const SymbolTiktok = (
-  <svg viewBox="0 0 12 12" width="30" height="30" aria-hidden="true" style={PIXEL}>
-    <path fill="#25F4EE" d="M6 0h2v7H7v2H6v1H3V9H2V7h1V6h3z" transform="translate(-1 1)" />
-    <path fill="#FE2C55" d="M6 0h2v7H7v2H6v1H3V9H2V7h1V6h3z" transform="translate(1 1)" />
-    <path fill="#fff" d="M6 0h2v7H7v2H6v1H3V9H2V7h1V6h3zM8 1h1v1h1v1H8z" transform="translate(0 1)" />
-  </svg>
-);
-const SymbolFrage = (
-  <svg viewBox="0 0 12 12" width="30" height="30" aria-hidden="true" style={PIXEL}>
-    <path fill="#EEF1F8" d="M1 1h10v7H6v1H5v1H4v1H3V8H1z" />
-    <path fill="#0E1530" d="M4 2h4v1h1v1H8v1H7v1H5V5h1V4h1V3H5v1H4zM5 6h2v1H5z" />
-  </svg>
-);
-const SymbolAcademy = (
-  <svg viewBox="0 0 12 12" width="22" height="22" aria-hidden="true" style={PIXEL}>
-    <path fill="currentColor" d="M3 1h1v2H3zM3 9h1v2H3zM2 3h3v6H2zM8 2h1v2H8zM8 7h1v3H8zM7 4h3v3H7z" />
-  </svg>
-);
-const SymbolPartner = (
-  <svg viewBox="0 0 12 12" width="22" height="22" aria-hidden="true" style={PIXEL}>
-    <path fill="currentColor" d="M4 1h4v1h1v1h1v6H9v1H8v1H4v-1H3V9H2V3h1V2h1zM5 3v1H4v4h1v1h2V8h1V4H7V3z" />
-    <path fill="currentColor" d="M5 5h2v2H5z" />
-  </svg>
-);
-
-/** Oben: Cosmos Inhalt. YouTube und TikTok nur mit eingetragener Adresse. */
-const OBEN: Knopf[] = [
-  ...(YOUTUBE
-    ? [{ id: "youtube", href: YOUTUBE, titel: "Cosmo on YouTube", zeile: "Watch Cosmo's videos.", icon: SymbolYoutube, extern: true }]
-    : []),
-  ...(TIKTOK
-    ? [{ id: "tiktok", href: TIKTOK, titel: "Cosmo on TikTok", zeile: "Cosmo's short clips.", icon: SymbolTiktok, extern: true }]
-    : []),
-  {
-    id: "fragen",
-    href: FRAGEN,
-    titel: "Ask Cosmo something",
-    zeile: "Questions, ideas or business. A human on the team reads it.",
-    icon: SymbolFrage,
-  },
-];
-
-/** Unten, leise: die Trading-Seite. */
-const TRADING: Knopf[] = [
-  {
-    id: "info",
-    href: INFO,
-    titel: "Trading channel",
-    zeile: "Free on Telegram. Gold and NASDAQ, live.",
-    bild: "/cosmo/kanal-info-mini.png",
-    extern: true,
-  },
-  {
-    id: "signals",
-    href: SIGNALS_BOT,
-    titel: "Cosmo's signals",
-    zeile: "No fees, no subscription.",
-    bild: "/cosmo/kanal-signals-mini.png",
-    extern: true,
-  },
-  {
-    id: "academy",
-    href: "/?utm_source=linkpage&utm_medium=cosmo",
-    titel: "Learn to trade",
-    zeile: "Lessons, a mentor and a live desk.",
-    icon: SymbolAcademy,
-  },
-  {
-    id: "partner",
-    href: "/partner-program",
-    titel: "Partner program",
-    zeile: "Bring traders, get paid for it.",
-    icon: SymbolPartner,
-  },
-];
-
-function aussen(k: Knopf) {
-  return k.extern ? { target: "_blank", rel: "noopener noreferrer" } : {};
-}
 
 /** Tipp zählen; Telegram-Ziele direkt in der App öffnen (tg://), ohne App weiter auf t.me. */
 function tippen(e: React.MouseEvent, id: string, href: string) {
@@ -215,71 +106,6 @@ function tippen(e: React.MouseEvent, id: string, href: string) {
   openTelegramApp(href).then((ok) => {
     if (!ok) window.location.href = href;
   });
-}
-
-function LinkKnopf({ k }: { k: Knopf }) {
-  return (
-    <a className="lt-knopf" href={k.href} onClick={(e) => tippen(e, k.id, k.href)} {...aussen(k)}>
-      <span className="lt-bild">{k.bild ? <img src={k.bild} alt="" width={44} height={44} /> : k.icon}</span>
-      <span className="lt-text">
-        <span className="lt-titel">{k.titel}</span>
-        <span className="lt-zeile">{k.zeile}</span>
-        {k.marke && <span className={`lt-marke ${k.marke.art}`}>{k.marke.text}</span>}
-      </span>
-    </a>
-  );
-}
-
-const SCAN_WEB: Knopf = {
-  id: "scan-web",
-  href: "/scan",
-  titel: "Earth Scan website",
-  zeile: "Every scan as a clip, sorted by topic.",
-  icon: SymbolArchiv,
-  marke: { text: "Free account", art: "konto" },
-};
-
-function datumKurz(iso?: string) {
-  const d = new Date(iso || "");
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" }).toUpperCase();
-}
-
-/** Der neueste Scan, live aus dem Earth-Scan-Index. Ohne Index bleibt der Platz leer statt kaputt. */
-function NeuesterScan() {
-  const [scans, setScans] = useState<Scan[] | null>(null);
-  useEffect(() => {
-    fetch(INDEX, { cache: "no-cache" })
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d) => setScans((d.beitraege || []) as Scan[]))
-      .catch(() => setScans([]));
-  }, []);
-  const neu = scans?.[0];
-  if (!neu) return <div className="lt-neu-platz" aria-hidden="true" />;
-  return (
-    <a className="lt-neu" href={`/scan?f=${encodeURIComponent(neu.id)}`} onClick={() => zaehlen("neuester-scan")}>
-      <span className="lt-neu-bild">{neu.poster && <img src={neu.poster} alt="" width={86} height={108} />}</span>
-      <span className="lt-neu-text">
-        <span className="lt-live">
-          <i aria-hidden="true" />
-          Latest scan{datumKurz(neu.datum) ? ` · ${datumKurz(neu.datum)}` : ""}
-        </span>
-        <span className="lt-neu-titel">{neu.titel}</span>
-        <span className="lt-neu-zahl">{scans.length} scans in the archive</span>
-      </span>
-    </a>
-  );
-}
-
-function LeiseZeile({ k }: { k: Knopf }) {
-  return (
-    <a className="lt-leise" href={k.href} onClick={(e) => tippen(e, k.id, k.href)} {...aussen(k)}>
-      <span className="lt-mini">{k.bild ? <img src={k.bild} alt="" width={28} height={28} /> : k.icon}</span>
-      <span className="lt-text">
-        <span className="lt-leise-titel">{k.titel}</span>
-        <span className="lt-leise-zeile">{k.zeile}</span>
-      </span>
-    </a>
-  );
 }
 
 function CosmoLinks() {
@@ -317,43 +143,32 @@ function CosmoLinks() {
         </button>
 
         <header className="lt-kopf">
-          <div className="lt-profil">
-            <img src="/cosmo/profil-pixel.png" alt="Cosmo, a blue pixel alien at his desk" width={148} height={148} />
-          </div>
+          <img
+            className="lt-band"
+            src="/cosmo/tape.jpg"
+            alt="Cosmo, a blue alien with headphones, holding a tape recorder"
+            width={900}
+            height={1026}
+          />
           <h1>Cosmo</h1>
-          <p className="lt-bio">Alien in a scout probe. I scan your planet and tell you what I find.</p>
+          <p className="lt-bio">I scan your planet and tell you what I find.</p>
         </header>
-
-        <NeuesterScan />
 
         <a className="lt-haupt" href={EARTH_SCAN} onClick={(e) => tippen(e, "earth-scan", EARTH_SCAN)}>
           <span className="lt-bild">
             <img src="/cosmo/kanal-news-mini.png" alt="" width={52} height={52} />
           </span>
           <span className="lt-text">
-            <span className="lt-titel">Cosmo Earth Scan</span>
-            <span className="lt-zeile">Buried files and leaked deals, each with its source. On Telegram.</span>
+            <span className="lt-titel">Hear the other 3 hours</span>
+            <span className="lt-zeile">The full tape is in Cosmo Earth Scan, my free Telegram channel.</span>
             <span className="lt-marke frei">No sign-up</span>
           </span>
         </a>
 
-        <div className="lt-liste">
-          <LinkKnopf k={SCAN_WEB} />
-          {OBEN.map((k) => (
-            <LinkKnopf key={k.id} k={k} />
-          ))}
-        </div>
-
-        <section className="lt-trading" aria-labelledby="lt-trading-titel">
-          <h2 id="lt-trading-titel">Cosmo also trades</h2>
-          {TRADING.map((k) => (
-            <LeiseZeile key={k.id} k={k} />
-          ))}
-        </section>
-
         <footer className="lt-fuss">
           <p>Cosmo is an AI character. Trading carries risk of loss, and nothing here is financial advice.</p>
           <p>
+            <a href={FRAGEN}>Contact</a>
             <a href="/impressum">Impressum</a>
             <a href="/datenschutz">Privacy</a>
           </p>
@@ -389,62 +204,25 @@ const CSS = `
   border:2px solid var(--kante);padding:8px 10px;cursor:pointer;clip-path:${STUFEN}}
 .lt-teilen:hover{background:var(--tafel2)}
 .lt-kopf{text-align:center;padding-top:28px}
-.lt-profil{position:relative;width:148px;height:148px;margin:0 auto}
-.lt-profil img{position:relative;display:block;width:100%;height:100%;image-rendering:pixelated;filter:drop-shadow(0 0 22px #FF3B4E40)}
-/* Radar-Arm: kreist in Pixelschritten um Cosmo, das eine Bewegungsmoment der Seite. */
-.lt-profil::before{content:"";position:absolute;inset:-9px;border-radius:50%;
-  background:conic-gradient(from 0deg,transparent 0 250deg,#FF3B4E55 300deg,#FF3B4E 358deg,transparent 360deg);
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 4px));
-  mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 4px));
-  animation:radar 4.8s steps(48) infinite}
-@keyframes radar{to{transform:rotate(360deg)}}
+.lt-band{display:block;margin:0 auto;height:clamp(200px,42svh,408px);width:auto;max-width:100%;object-fit:cover;clip-path:${STUFEN}}
 .lt-kopf h1{font:700 32px/1.05 Silkscreen,system-ui,sans-serif;margin:16px 0 2px;letter-spacing:.02em}
 .lt-bio{margin:10px auto 20px;max-width:30ch;font-size:16px;line-height:1.45;color:#D6DBEA}
-.lt-haupt,.lt-knopf{position:relative;display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--weiss);
+.lt-haupt{position:relative;display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--weiss);
   clip-path:${STUFEN};transition:transform .12s steps(2);isolation:isolate}
-.lt-haupt::before,.lt-knopf::before{content:"";position:absolute;z-index:-1;inset:var(--rand);clip-path:${STUFEN};background:var(--innen)}
+.lt-haupt::before::before{content:"";position:absolute;z-index:-1;inset:var(--rand);clip-path:${STUFEN};background:var(--innen)}
 .lt-haupt{--rand:3px;--innen:linear-gradient(#2A0E16,#1A0A12);padding:14px 14px;min-height:84px;background:var(--rot)}
 .lt-haupt .lt-titel{font-size:17px}
 .lt-haupt .lt-zeile{color:#F7C3CA}
 .lt-haupt .lt-bild img{width:52px;height:52px}
-.lt-haupt:hover,.lt-knopf:hover{transform:translateY(-2px)}
-.lt-haupt:active,.lt-knopf:active{transform:translateY(1px)}
-.lt-liste{display:grid;gap:12px;margin-top:12px}
-/* Der neueste Scan: ein kleiner Monitor mit Standbild, rotem Live-Punkt und Titel. */
-.lt-neu,.lt-neu-platz{position:relative;isolation:isolate;display:flex;gap:14px;align-items:stretch;margin-bottom:14px;padding:12px;
-  text-decoration:none;color:var(--weiss);background:#FF3B4E66;clip-path:${STUFEN}}
-.lt-neu::before,.lt-neu-platz::before{content:"";position:absolute;z-index:-1;inset:2px;clip-path:${STUFEN};background:linear-gradient(#140A16,#0B0A18)}
-.lt-neu-platz{height:136px}
-.lt-neu:hover{background:var(--rot)}
-.lt-neu-bild{flex:none;width:86px;height:108px;background:#000;box-shadow:0 0 0 2px #2A0E16}
-.lt-neu-bild img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
-.lt-neu-text{display:flex;flex-direction:column;gap:6px;min-width:0;padding:2px 2px 0}
-.lt-live{display:flex;align-items:center;gap:7px;font:400 11px/1 Silkscreen,system-ui,sans-serif;color:var(--rot);letter-spacing:.04em}
-.lt-live i{width:7px;height:7px;background:var(--rot);box-shadow:0 0 8px var(--rot);animation:blinken 1.2s steps(2) infinite}
-@keyframes blinken{50%{opacity:.15}}
-.lt-neu-titel{font-size:15.5px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.lt-neu-zahl{margin-top:auto;font-size:12.5px;color:var(--grau)}
+.lt-haupt:hover{transform:translateY(-2px)}
+.lt-haupt:active{transform:translateY(1px)}
 .lt-marke{align-self:flex-start;margin-top:5px;font:400 10.5px/1 Silkscreen,system-ui,sans-serif;letter-spacing:.05em;padding:4px 6px 3px}
 .lt-marke.frei{color:#0A1A0C;background:#64FA64}
-.lt-marke.konto{color:#1A1405;background:#F6D648}
-.lt-knopf{--rand:2px;--innen:var(--tafel);padding:12px 14px;min-height:70px;background:#3A4780}
-.lt-knopf:hover{--innen:var(--tafel2)}
 .lt-bild{flex:none;display:grid;place-items:center;width:52px;height:52px}
 .lt-bild img{display:block;width:44px;height:44px;border-radius:50%}
 .lt-text{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
 .lt-titel{font:400 16px/1.2 Silkscreen,system-ui,sans-serif;letter-spacing:.01em}
 .lt-zeile{font-size:13.5px;line-height:1.35;color:var(--grau)}
-/* Trading leise: eine ruhige Liste, kleine Bilder, keine Leuchtfarben. */
-.lt-trading{margin-top:36px;padding-top:6px;border-top:2px dashed #222B52}
-.lt-trading h2{font:400 13px/1 Silkscreen,system-ui,sans-serif;color:#7D86A3;margin:14px 2px 6px;letter-spacing:.02em}
-.lt-leise{display:flex;align-items:center;gap:12px;padding:10px 4px;text-decoration:none;color:var(--weiss);
-  border-bottom:1px solid #1A2244}
-.lt-leise:last-child{border-bottom:0}
-.lt-leise:hover .lt-leise-titel{text-decoration:underline;text-underline-offset:3px}
-.lt-mini{flex:none;display:grid;place-items:center;width:32px;height:32px;color:#8E9AC4}
-.lt-mini img{display:block;width:28px;height:28px;border-radius:50%;opacity:.85}
-.lt-leise-titel{font-size:14.5px;font-weight:600;color:#C9CFE2}
-.lt-leise-zeile{font-size:12.5px;line-height:1.35;color:#7D86A3}
 .lt-fuss{margin-top:30px;text-align:center;font-size:12.5px;line-height:1.5;color:#7D86A3}
 .lt-fuss p{margin:0 auto 8px;max-width:38ch}
 .lt-fuss a{color:#AAB2CC;margin:0 8px}
@@ -457,6 +235,6 @@ const CSS = `
 @keyframes weg{to{opacity:0}}
 @keyframes freilegen{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
 @media (prefers-reduced-motion:reduce){.lt-scan{display:none}.lt-spalte{animation:none}
-  .lt-haupt,.lt-knopf{transition:none}.lt-profil::before,.lt-live i{animation:none}}
+  .lt-haupt{transition:none}}
 @media (max-width:360px){.lt-titel{font-size:14px}.lt-haupt .lt-titel{font-size:15px}}
 `;
